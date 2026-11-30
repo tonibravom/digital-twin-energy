@@ -23,7 +23,7 @@ Cada petición genera tres archivos y, si hay fotos, las fotos. Todos llevan el 
 
 - **Asunto**: `[PDS NUMERO] Prioridad · Título · Planta · Recinto`. Ejemplo: `[PDS TORRE-2026-0007] Urgente · Fuga en climatizadora · Planta 3 · Sala técnica`. El prefijo `[PDS ` permite filtrar el buzón o crear la orden automáticamente.
 - **Cuerpo**: un resumen en texto y en HTML.
-- **Adjuntos**: el PDF, el JSON, el CSV y las fotos.
+- **Adjuntos**: el PDF, el CSV, las fotos y el JSON **comprimido en ZIP** (`NUMERO.json.zip`, que contiene `NUMERO.json`). Algunos servicios de email, como Brevo, no admiten adjuntos `.json`; la API comprime en ZIP cualquier adjunto con una extensión distinta de PDF, CSV, JPEG o PNG. Los archivos descargados desde la plataforma no van comprimidos.
 
 ## JSON
 
