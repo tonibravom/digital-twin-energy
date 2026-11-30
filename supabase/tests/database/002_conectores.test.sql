@@ -239,6 +239,8 @@ insert into suministros (id, id_edificio, codigo, nombre, tipo)
 values ('c9100000-0000-0000-0000-00000000000a', 'c2000000-0000-0000-0000-00000000000a', 'RED', 'Red', 'ELECTRICIDAD');
 insert into suministros_dispositivos (id_suministro, id_dispositivo, medidor_general)
 select 'c9100000-0000-0000-0000-00000000000a', id, true from dispositivos where codigo = 'CONT-01';
+-- Superficie útil climatizada (061, D64)
+update edificios set superficie_climatizada_m2 = 1200 where id = 'c2000000-0000-0000-0000-00000000000a';
 select ok((estado_parametrizacion_edificio('c2000000-0000-0000-0000-00000000000a') ->> 'completo')::boolean,
   'El edificio A cumple todos los requisitos bloqueantes');
 select lives_ok($$ select cerrar_parametrizacion('c2000000-0000-0000-0000-00000000000a') $$,

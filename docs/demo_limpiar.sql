@@ -67,6 +67,10 @@ begin
   delete from public.informes where id_edificio = v_edif;
   delete from public.informes_destinatarios where id_edificio = v_edif;
   delete from public.comparativas where id_edificio = v_edif;   -- 059
+  delete from public.maquinas_climatizacion where id_edificio = v_edif;   -- 061
+  delete from public.clima_observaciones where id_edificio = v_edif;      -- 044
+  delete from public.clima_previsiones where id_edificio = v_edif;
+  delete from public.clima_consultas where id_edificio = v_edif;
   delete from public.estado_comunicacion where id_sensor = any (v_sensores);
   delete from public.pruebas_lectura where id_sensor = any (v_sensores) or id_conexion = any (v_conexiones);
 
@@ -84,6 +88,7 @@ begin
   delete from public.recalculos_pendientes where id_edificio = v_edif;
 
   -- Sensores, dispositivos y conexiones
+  delete from public.volumenes_sensor where id_sensor = any (v_sensores);   -- 043
   delete from public.sensores_recintos_ambito where id_sensor = any (v_sensores) or id_recinto = any (v_recintos);
   delete from public.sensores_ubicaciones where id_sensor = any (v_sensores) or id_recinto = any (v_recintos);
   delete from public.ubicaciones_3d where id_sensor = any (v_sensores)
@@ -116,6 +121,7 @@ begin
   delete from public.suministros_gas where id_suministro in (select id from public.suministros where id_edificio = v_edif);
   delete from public.suministros_agua where id_suministro in (select id from public.suministros where id_edificio = v_edif);
   delete from public.suministros_agua_incendios where id_suministro in (select id from public.suministros where id_edificio = v_edif);
+  delete from public.superficies_produccion where id_suministro in (select id from public.suministros where id_edificio = v_edif);   -- 052
   delete from public.suministros_generacion where id_suministro in (select id from public.suministros where id_edificio = v_edif);
   delete from public.suministros where id_edificio = v_edif;
   delete from public.recintos where id_planta in (select id from public.plantas where id_edificio = v_edif);
