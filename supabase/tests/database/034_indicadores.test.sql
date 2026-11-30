@@ -1,5 +1,5 @@
 -- =========================================================
--- PRUEBAS DE LOS INDICADORES NORMALIZADOS (migración 061, D64)
+-- PRUEBAS DE LOS INDICADORES NORMALIZADOS (migraciones 061 y 062, D64)
 -- Ejecutar con:  npx supabase test db
 --
 -- Martes 20/10/2026, contadores cada 15 minutos:
@@ -10,7 +10,7 @@
 begin;
 set search_path = public, extensions;
 
-select plan(31);
+select plan(34);
 
 insert into proveedores (id, codigo, nombre) values
   ('f2000000-0000-0000-0000-00000000000a', 'IKA', 'Partner indicadores A'),
@@ -110,6 +110,22 @@ create function pg_temp.disponible(p_ind text) returns boolean language sql as $
   where x->>'id' = p_ind;
 $$;
 
+-- Cola de indicadores diarios (062): lo que haría pg_cron con indicadores_ejecutar()
+create function pg_temp.procesar() returns integer language plpgsql as $$
+declare n integer := 0;
+begin
+  while public.indicadores_procesar_siguiente() is not null loop n := n + 1; end loop;
+  return n;
+end $$;
+
+-- 0. El motor encola los días que recalcula; el cálculo los guarda por día
+select ok(exists (select 1 from indicadores_pendientes where id_edificio = 'f2200000-0000-0000-0000-000000000001' and fecha = '2026-10-20'),
+  'El motor deja el día en la cola de indicadores');
+do $$ begin perform pg_temp.procesar(); end $$;
+select ok(not exists (select 1 from indicadores_pendientes) and
+          exists (select 1 from indicadores_diarios where fecha = '2026-10-20' and indicador = 'ENERGIA_FINAL_M2'),
+  'Se calcula y se guarda por día');
+
 -- 1. Sin superficie climatizada: los indicadores por m² no se calculan y la parametrización lo pide
 select pg_temp.login('e9f20000-0000-0000-0000-000000000001');
 set local role authenticated;
@@ -165,6 +181,11 @@ select throws_like($$ select guardar_maquina_climatizacion('f2200000-0000-0000-0
 select ok((select c->>'detalle' like '%Bomba de calor sin submedidor»: sin submedidor, falta el SEER o el EER%' and not (c->>'bloqueante')::boolean
            from jsonb_array_elements(estado_parametrizacion_edificio('f2200000-0000-0000-0000-000000000001')->'comprobaciones') c
            where c->>'codigo' = 'MAQUINAS_CLIMATIZACION'), 'La máquina sin submedidor se avisa, sin bloquear');
+-- Las máquinas encolan sus dos últimos años
+reset role;
+do $$ begin perform pg_temp.procesar(); end $$;
+select pg_temp.login('e9f20000-0000-0000-0000-000000000001');
+set local role authenticated;
 select is(pg_temp.dia('CALOR_UTIL'), 273.600, 'Calor útil: 288 kWh de gas × 95 %');
 select is(pg_temp.dia('FRIO_UTIL'), 768.000, 'Frío útil: 192 kWh × SEER 4 (preferente sobre el EER)');
 select is(pg_temp.dia('CALEFACCION_GD'), 36.000, 'Calefacción: 288 kWh / 8 grados-día / 1.000 m² = 36 Wh');
@@ -176,9 +197,10 @@ reset role;
 select pg_temp.login('e9f20000-0000-0000-0000-000000000003');
 set local role authenticated;
 select is((select count(*)::integer from maquinas_climatizacion), 0, 'El Partner B NO ve las máquinas del Partner A');
+select is((select count(*)::integer from indicadores_diarios), 0, 'Ni sus indicadores diarios');
 select throws_like($$ select * from serie_indicador('f2200000-0000-0000-0000-000000000001', 'RER',
                      timestamptz '2026-10-20 00:00 Europe/Madrid', timestamptz '2026-10-21 00:00 Europe/Madrid', 'dia') $$,
-  '%sin acceso%', 'Ni sus indicadores');
+  '%sin acceso%', 'Ni sus series de indicadores');
 reset role;
 
 -- 6. Sustituir el submedidor: la máquina pasa al sensor nuevo

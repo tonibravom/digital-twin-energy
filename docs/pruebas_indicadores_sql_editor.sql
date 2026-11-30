@@ -2,7 +2,7 @@
 -- Al final sale un mensaje en ROJO a propósito con el resumen;
 -- al ser un error, deshace todos los datos de prueba.
 -- =========================================================
--- PRUEBAS DE LOS INDICADORES NORMALIZADOS (migración 061, D64)
+-- PRUEBAS DE LOS INDICADORES NORMALIZADOS (migraciones 061 y 062, D64)
 -- Ejecutar con:  npx supabase test db
 --
 -- Martes 20/10/2026, contadores cada 15 minutos:
@@ -16,7 +16,7 @@ set search_path = public, extensions;
 create temp table resultados (n serial, t text);
 grant all on resultados to public;
 grant all on sequence resultados_n_seq to public;
-select plan(31);
+select plan(34);
 
 insert into proveedores (id, codigo, nombre) values
   ('f2000000-0000-0000-0000-00000000000a', 'IKA', 'Partner indicadores A'),
@@ -116,6 +116,22 @@ create function pg_temp.disponible(p_ind text) returns boolean language sql as $
   where x->>'id' = p_ind;
 $$;
 
+-- Cola de indicadores diarios (062): lo que haría pg_cron con indicadores_ejecutar()
+create function pg_temp.procesar() returns integer language plpgsql as $$
+declare n integer := 0;
+begin
+  while public.indicadores_procesar_siguiente() is not null loop n := n + 1; end loop;
+  return n;
+end $$;
+
+-- 0. El motor encola los días que recalcula; el cálculo los guarda por día
+insert into resultados (t) select ok(exists (select 1 from indicadores_pendientes where id_edificio = 'f2200000-0000-0000-0000-000000000001' and fecha = '2026-10-20'),
+  'El motor deja el día en la cola de indicadores');
+do $$ begin perform pg_temp.procesar(); end $$;
+insert into resultados (t) select ok(not exists (select 1 from indicadores_pendientes) and
+          exists (select 1 from indicadores_diarios where fecha = '2026-10-20' and indicador = 'ENERGIA_FINAL_M2'),
+  'Se calcula y se guarda por día');
+
 -- 1. Sin superficie climatizada: los indicadores por m² no se calculan y la parametrización lo pide
 select pg_temp.login('e9f20000-0000-0000-0000-000000000001');
 set local role authenticated;
@@ -171,6 +187,11 @@ insert into resultados (t) select throws_like($$ select guardar_maquina_climatiz
 insert into resultados (t) select ok((select c->>'detalle' like '%Bomba de calor sin submedidor»: sin submedidor, falta el SEER o el EER%' and not (c->>'bloqueante')::boolean
            from jsonb_array_elements(estado_parametrizacion_edificio('f2200000-0000-0000-0000-000000000001')->'comprobaciones') c
            where c->>'codigo' = 'MAQUINAS_CLIMATIZACION'), 'La máquina sin submedidor se avisa, sin bloquear');
+-- Las máquinas encolan sus dos últimos años
+reset role;
+do $$ begin perform pg_temp.procesar(); end $$;
+select pg_temp.login('e9f20000-0000-0000-0000-000000000001');
+set local role authenticated;
 insert into resultados (t) select is(pg_temp.dia('CALOR_UTIL'), 273.600, 'Calor útil: 288 kWh de gas × 95 %');
 insert into resultados (t) select is(pg_temp.dia('FRIO_UTIL'), 768.000, 'Frío útil: 192 kWh × SEER 4 (preferente sobre el EER)');
 insert into resultados (t) select is(pg_temp.dia('CALEFACCION_GD'), 36.000, 'Calefacción: 288 kWh / 8 grados-día / 1.000 m² = 36 Wh');
@@ -182,9 +203,10 @@ reset role;
 select pg_temp.login('e9f20000-0000-0000-0000-000000000003');
 set local role authenticated;
 insert into resultados (t) select is((select count(*)::integer from maquinas_climatizacion), 0, 'El Partner B NO ve las máquinas del Partner A');
+insert into resultados (t) select is((select count(*)::integer from indicadores_diarios), 0, 'Ni sus indicadores diarios');
 insert into resultados (t) select throws_like($$ select * from serie_indicador('f2200000-0000-0000-0000-000000000001', 'RER',
                      timestamptz '2026-10-20 00:00 Europe/Madrid', timestamptz '2026-10-21 00:00 Europe/Madrid', 'dia') $$,
-  '%sin acceso%', 'Ni sus indicadores');
+  '%sin acceso%', 'Ni sus series de indicadores');
 reset role;
 
 -- 6. Sustituir el submedidor: la máquina pasa al sensor nuevo
@@ -204,8 +226,8 @@ begin
 ', 1), E'
 ' order by n) filter (where t like 'not ok%')
     into v_total, v_fallos, v_detalle from resultados;
-  if v_fallos = 0 and v_total = 31 then
-    raise exception 'RESULTADO: % de 31 pruebas OK. Todo correcto (los datos de prueba se han deshecho).', v_total;
+  if v_fallos = 0 and v_total = 34 then
+    raise exception 'RESULTADO: % de 34 pruebas OK. Todo correcto (los datos de prueba se han deshecho).', v_total;
   else
     raise exception E'RESULTADO: % pruebas ejecutadas, % FALLAN:
 %', v_total, v_fallos, coalesce(v_detalle, '(faltan pruebas)');

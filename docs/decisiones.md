@@ -453,6 +453,13 @@ Este archivo complementa el *Documento maestro v2.0 (15/10/2026)*. Cuando ambos 
 - Web: botón **Indicadores** (ficha del año móvil y configuración del Partner) y los indicadores en el desplegable de la gráfica y de Históricos.
 - Demo: `docs/demo_torre_indicadores.sql` (superficies, 3.670 m² climatizados, caldera y enfriadora, temperatura exterior simulada de dos años). Pruebas: `034_indicadores.test.sql` (31) y `docs/pruebas_indicadores_sql_editor.sql`.
 
+## Migración 062 · Indicadores guardados por día (30/11/2026, D64)
+
+- Con datos reales, calcular la ficha del año móvil al consultar superaba el tiempo máximo. Como los KPI, se guardan por día las partes de cada indicador (`indicadores_diarios`: numerador, denominador y muestras; el valor de cualquier periodo es suma/suma).
+- Cola `indicadores_pendientes`: la llena el motor (trigger en `resumenes_diarios`: cada día que recalcula), los cambios de las máquinas de climatización (sus dos últimos años) y `recalcular_indicadores(edificio, desde, hasta)` —el administrador la usa tras cambiar coeficientes de paso o parámetros de grados-día—. pg_cron `indicadores_15min` (10 minutos después del motor) ejecuta `indicadores_ejecutar()` por edificio y mes.
+- `indicadores_anuales` y `serie_indicador` por días, semanas, meses y años leen la tabla (milisegundos); cada 15 minutos o por horas se siguen calculando al vuelo. La ficha avisa mientras quedan días por calcular.
+- Al aplicarla se encolan los dos últimos años de todos los edificios. Pruebas: 034 (34).
+
 ## Pendientes funcionales que debe cerrar el comprador
 
 Son decisiones de negocio que el código deja abiertas a propósito:

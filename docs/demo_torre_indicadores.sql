@@ -1,6 +1,8 @@
 -- =========================================================
 -- INDICADORES DE LA TORRE DE DEMOSTRACIÓN (solo desarrollo y demos) · D64, migración 061
--- Requiere la migración 061 y el edificio DEMO-TORRE (demo_torre.sql).
+-- Requiere las migraciones 061 y 062 y el edificio DEMO-TORRE (demo_torre.sql).
+-- Los indicadores se guardan por día cada 15 minutos (pg_cron «indicadores_15min»): tras ejecutar
+-- este script, la ficha tarda unos ciclos en tener los dos años calculados.
 -- Pegar entero en el SQL Editor de Supabase y pulsar Run. Se puede repetir.
 --
 --   · Superficies de los recintos (la torre de ejemplo no las traía) y superficie útil del edificio.
@@ -79,6 +81,8 @@ begin
 end;
 $$;
 
--- Comprobación: los indicadores del año móvil
+-- Comprobación: días pendientes de calcular y los indicadores del año móvil (completos cuando la cola llega a 0)
+select count(*) as dias_pendientes from public.indicadores_pendientes
+where id_edificio = (select id from public.edificios where codigo = 'DEMO-TORRE');
 select x->>'nombre' as indicador, round((x->>'valor')::numeric, 2) as valor, x->>'unidad' as unidad, x->>'motivo' as motivo
 from jsonb_array_elements((select public.indicadores_anuales(id) from public.edificios where codigo = 'DEMO-TORRE')->'indicadores') x;
