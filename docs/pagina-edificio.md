@@ -259,7 +259,7 @@ Pestaña **Históricos**: el menú izquierdo es el selector y la gráfica, con s
 
 ## Indicadores (D64, migración 061)
 
-- Botón **Indicadores** en la cabecera: valores en **año móvil** (últimos 365 días) con la variación frente a los 12 meses anteriores (verde si mejora, rojo si empeora; sin comparación si el año anterior no tiene datos suficientes) y la norma de cada uno. «Ver en la gráfica» lleva a Hoy con la gráfica del indicador en los últimos 12 meses.
+- Botón **Indicadores** en la cabecera: valores en **año móvil** (últimos 365 días) con la variación frente a los 12 meses anteriores (verde si mejora, rojo si empeora; sin comparación si el año anterior no tiene datos suficientes) y la norma de cada uno. «Ver datos históricos» abre la pestaña **Históricos** con ese indicador en los últimos 12 meses por meses, para compararlo en otros periodos o con otros datos de su misma unidad.
 - Indicadores: energía final, primaria total y no renovable por m², huella de carbono operativa, RER, peso de cada grupo de usos en el consumo, intensidad hídrica, caudal mínimo nocturno de agua, disponibilidad y calidad del dato, calor y frío útiles estimados y consumo de calefacción y refrigeración por grado-día y m². Los que no se pueden calcular dicen por qué (falta la superficie climatizada, sin contador de agua, sin máquinas con submedidor…).
 - Todos están también en el desplegable de la gráfica (grupo «Indicadores (normas)») y en Históricos, con comparación de periodos. Los diarios (caudal nocturno, datos y grados-día) se agrupan desde «Por días».
-- El Partner configura ahí mismo la **superficie útil climatizada** (con la propuesta de la plataforma) y las **máquinas de climatización** con su submedidor y su rendimiento.
+- La **superficie útil climatizada** y las **máquinas de climatización** no se configuran aquí: van en la configuración del edificio (`configuracion-edificio.md`, secciones 1 y 5b).
