@@ -68,6 +68,8 @@ begin
   delete from public.informes_destinatarios where id_edificio = v_edif;
   delete from public.comparativas where id_edificio = v_edif;   -- 059
   delete from public.maquinas_climatizacion where id_edificio = v_edif;   -- 061
+  delete from public.indicadores_diarios where id_edificio = v_edif;      -- 062
+  delete from public.indicadores_pendientes where id_edificio = v_edif;
   delete from public.clima_observaciones where id_edificio = v_edif;      -- 044
   delete from public.clima_previsiones where id_edificio = v_edif;
   delete from public.clima_consultas where id_edificio = v_edif;
@@ -132,6 +134,7 @@ begin
   delete from public.complementos_edificio where id_edificio = v_edif;
   delete from public.usuarios_edificios where id_edificio = v_edif;
   delete from public.proveedores_edificios where id_edificio = v_edif;
+  delete from public.indicadores_pendientes where id_edificio = v_edif;
   delete from public.edificios where id = v_edif;
 
   raise notice 'Edificio % borrado (% sensores, % conexiones)', v_codigo, cardinality(v_sensores), cardinality(v_conexiones);

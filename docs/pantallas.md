@@ -57,6 +57,15 @@ Tras iniciar sesión, la plataforma lee el **rol** y el **alcance** del usuario 
   - el color indica el estado del edificio (ver apartado 5);
   - al pulsar un edificio se abre una ficha breve con su nombre, cliente, consumo del año y alarmas, y el botón "Ir al edificio".
 
+### Pantalla de cliente (D65, migración 063)
+
+- **Cabecera:** Alarmas (con el número de abiertas, en rojo si hay críticas), Indicadores, Informes (próximamente), Ficha del cliente y Configuración (próximamente).
+- **Franja de KPIs** del año (apartado 4).
+- **Mapa** (OpenStreetMap con Leaflet): un punto por edificio con el color de su estado; al abrir la pantalla se encuadran todos; «Ver todos» vuelve a esa vista tras hacer zoom; al pulsar un punto, su ficha breve (uso, municipio, estado, kWh/m² de los últimos 12 meses, alarmas, sensores sin comunicación) e «Ir al edificio». Teselas configurables con `VITE_MAPA_TESELAS` y `VITE_MAPA_ATRIBUCION` (por defecto, OpenStreetMap; con muchos usuarios conviene un proveedor con clave).
+- **Comparativa de edificios** (ranking simple, BASIC): un indicador de D64 del año móvil por edificio, de mejor a peor, con la línea del conjunto del cliente (suma de consumos entre suma de superficies) y su variación. Cada barra lleva el uso del edificio.
+- **Lista de edificios** con uso, superficie climatizada, kWh/m², alarmas y sensores sin comunicación, además de las columnas del apartado 6.
+- **Alarmas:** abiertas, críticas, sin comunicación o todas; al pulsar una, el edificio en esa alarma. **Indicadores:** la ficha del año móvil del conjunto con el valor de cada edificio y «Comparar edificios» (lleva a la comparativa con ese indicador).
+
 ## 4. KPIs
 
 Año en curso hasta hoy, comparado con **el mismo periodo del año anterior**.
