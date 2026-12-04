@@ -63,7 +63,8 @@ Tras iniciar sesión, la plataforma lee el **rol** y el **alcance** del usuario 
 - **Franja de KPIs** del año (apartado 4).
 - **Mapa** (OpenStreetMap con Leaflet): un punto por edificio con el color de su estado; al abrir la pantalla se encuadran todos; «Ver todos» vuelve a esa vista tras hacer zoom; al pulsar un punto, su ficha breve (uso, municipio, estado, kWh/m² de los últimos 12 meses, alarmas, sensores sin comunicación) e «Ir al edificio». Teselas configurables con `VITE_MAPA_TESELAS` y `VITE_MAPA_ATRIBUCION` (por defecto, OpenStreetMap; con muchos usuarios conviene un proveedor con clave).
 - **Comparativa de edificios** (ranking simple, BASIC): un indicador de D64 del año móvil por edificio, de mejor a peor, con la línea del conjunto del cliente (suma de consumos entre suma de superficies) y su variación. Cada barra lleva el uso del edificio.
-- **Lista de edificios** con uso, superficie climatizada, kWh/m², alarmas y sensores sin comunicación, además de las columnas del apartado 6.
+- **Buscador (D66, migración 064):** nombre, código, dirección (con abreviaturas: «paseo gracia» encuentra «Pº de Gràcia»), CUPS, contador, contrato o póliza y nº de serie de equipos, desde 3 caracteres; filtra la lista y el mapa y cada edificio dice por qué ha coincidido (p. ej. «CUPS ES00…0F · Electricidad · red»; «de baja» si el suministro lo está). Al pulsar la coincidencia de un suministro se abre el edificio en la pestaña Suministros con él desplegado.
+- **Lista de edificios** con dirección, uso, superficie climatizada, kWh/m², alarmas y sensores sin comunicación, además de las columnas del apartado 6.
 - **Alarmas:** abiertas, críticas, sin comunicación o todas; al pulsar una, el edificio en esa alarma. **Indicadores:** la ficha del año móvil del conjunto con el valor de cada edificio y «Comparar edificios» (lleva a la comparativa con ese indicador).
 
 ## 4. KPIs
@@ -101,7 +102,7 @@ Las bajas no aparecen salvo que se active el filtro "Incluir bajas".
 
 ## 6. Lista con búsqueda avanzada
 
-**Buscador:** texto libre sobre nombre, código, CIF y municipio.
+**Buscador:** texto libre sobre nombre, código, CIF y municipio. En la lista de edificios del cliente, también dirección y datos de suministros (D66, ver la pantalla de cliente).
 
 **Columnas por nivel:**
 
