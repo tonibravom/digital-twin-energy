@@ -64,7 +64,7 @@ Tras iniciar sesión, la plataforma lee el **rol** y el **alcance** del usuario 
 - **Mapa** (OpenStreetMap con Leaflet): un punto por edificio con el color de su estado; al abrir la pantalla se encuadran todos; «Ver todos» vuelve a esa vista tras hacer zoom; al pulsar un punto, su ficha breve (uso, municipio, estado, kWh/m² de los últimos 12 meses, alarmas, sensores sin comunicación) e «Ir al edificio». Teselas configurables con `VITE_MAPA_TESELAS` y `VITE_MAPA_ATRIBUCION` (por defecto, OpenStreetMap; con muchos usuarios conviene un proveedor con clave).
 - **Comparativa de edificios** (ranking simple, BASIC): un indicador de D64 del año móvil por edificio, de mejor a peor, con la línea del conjunto del cliente (suma de consumos entre suma de superficies) y su variación. Cada barra lleva el uso del edificio.
 - **Buscador (D66, migración 064):** nombre, código, dirección (con abreviaturas: «paseo gracia» encuentra «Pº de Gràcia»), CUPS, contador, contrato o póliza y nº de serie de equipos, desde 3 caracteres; filtra la lista y el mapa y cada edificio dice por qué ha coincidido (p. ej. «CUPS ES00…0F · Electricidad · red»; «de baja» si el suministro lo está). Al pulsar la coincidencia de un suministro se abre el edificio en la pestaña Suministros con él desplegado.
-- **Lista de edificios** con dirección, uso, superficie climatizada, kWh/m², alarmas y sensores sin comunicación, además de las columnas del apartado 6.
+- **Lista de edificios** con dirección, uso, energía, emisiones, agua y generación renovable (con su variación), alarmas y sensores sin comunicación (D67).
 - **Alarmas:** abiertas, críticas, sin comunicación o todas; al pulsar una, el edificio en esa alarma. **Indicadores:** la ficha del año móvil del conjunto con el valor de cada edificio y «Comparar edificios» (lleva a la comparativa con ese indicador).
 
 ## 4. KPIs
@@ -75,17 +75,18 @@ Año en curso hasta hoy, comparado con **el mismo periodo del año anterior**.
 |---|---|---|
 | **Consumo de energía** | Toda la energía que consume el edificio: electricidad importada de la red + gas + renovable consumida (fotovoltaica y eólica autoconsumidas + solar térmica, geotermia y biomasa) | kWh (MWh si es grande) |
 | **Emisiones** | (electricidad importada × 0,183 + gas × 0,182) / 1000. Las renovables no emiten | tCO₂e |
-| **Agua** | Suma de consumos de agua | m³ |
-| **Generación renovable** | Fotovoltaica + eólica + solar térmica + geotermia + biomasa, con el **% de cobertura renovable** (renovable consumida / consumo de energía) | kWh y % |
+| **Consumo de agua** | Suma de consumos de agua | m³ |
+| **Generación renovable** | Fotovoltaica + eólica + solar térmica + geotermia + biomasa, con el **% de cobertura renovable** (renovable consumida / consumo de energía) y las **emisiones evitadas** | kWh y % |
 
 - Debajo de cada KPI: **variación %** frente al año anterior. Verde si baja el consumo o las emisiones, o si sube la generación renovable; rojo en el caso contrario.
 - La variación se calcula **solo con edificios que tienen datos en ambos periodos**, para que un edificio nuevo no la distorsione. Se indica, por ejemplo, "Comparación sobre 2 de 3 edificios".
-- Junto a Emisiones se muestran los **factores usados**, como pide el maestro: "Electricidad 0,183 · Gas 0,182 kgCO₂e/kWh". Los factores se cambian en *Parámetros* (solo el administrador) y se aplican según su fecha de vigencia.
-- Al pulsar un KPI se despliega su desglose: electricidad y gas por separado, y cada tecnología renovable.
+- **Desglose por fuente (D67)**, en letra pequeña bajo cada KPI y cada fuente con su variación: energía (electricidad de red, gas, renovable autoconsumida), emisiones (electricidad, gas) y generación renovable (cada tecnología). Solo salen las fuentes con valor. Los **factores de emisión** usados se ven al pasar el ratón por el desglose de Emisiones; se cambian en *Parámetros* (solo el administrador) y se aplican según su fecha de vigencia.
+- **Emisiones evitadas** (D67), en la tarjeta de generación renovable: la renovable eléctrica (también la exportada) × factor de la electricidad + la térmica × factor del gas, con su variación y su equivalencia en **árboles** (los que absorben esas emisiones en un año; parámetro `CO2_ABSORCION_ARBOL`, 22 kgCO₂ por árbol y año por defecto).
+- **Lista de edificios (y de clientes y partners):** energía, emisiones, agua y generación renovable del año con su variación debajo; en la de edificios del cliente, además, alarmas y sensores sin comunicación. Los kWh/m² se consultan en la comparativa.
 
 *Soporte en la base de datos (022):*
 - `kpis_ambito(nivel, id)` da los KPIs de la franja;
-- `kpis_lista(nivel, id)` da las columnas de consumo de la lista;
+- `kpis_lista(nivel, id)` da las columnas de la lista con sus variaciones (065);
 - ambas leen `resumenes_diarios`, que rellena el motor (Fase 5).
 
 ## 5. Estados de los edificios (mapa y lista)

@@ -21,7 +21,7 @@ set search_path = public, extensions;
 create temp table resultados (n serial, t text);
 grant all on resultados to public;
 grant all on sequence resultados_n_seq to public;
-select plan(24);
+select plan(29);
 
 insert into auth.users (id, email) values
   ('e2000000-0000-0000-0000-000000000001', 'saas@kpi.test'),
@@ -129,11 +129,22 @@ insert into resultados (t) select is(pg_temp.kpi('PARTNER', 'd0000000-0000-0000-
   'Agua = 10 m3 (aparte de la energía)');
 insert into resultados (t) select is(pg_temp.kpi('PARTNER', 'd0000000-0000-0000-0000-00000000000a', 'renovable')::float8, 200::float8,
   'Generación renovable = 200 kWh');
+insert into resultados (t) select is(round(pg_temp.kpi('PARTNER', 'd0000000-0000-0000-0000-00000000000a', 'tco2_electricidad')::numeric, 4), 0.2562,
+  'Emisiones de la electricidad = 1.400 × 0,183 / 1000 (D67)');
+insert into resultados (t) select is(round(pg_temp.kpi('PARTNER', 'd0000000-0000-0000-0000-00000000000a', 'tco2_gas')::numeric, 4), 0.1092,
+  'Emisiones del gas = 600 × 0,182 / 1000; las dos suman el total');
+insert into resultados (t) select is(round(pg_temp.kpi('PARTNER', 'd0000000-0000-0000-0000-00000000000a', 'tco2_evitadas')::numeric, 4), 0.0366,
+  'Evitadas = 200 kWh de FV (también la exportada) × 0,183 / 1000');
+insert into resultados (t) select is(kpis_ambito('PARTNER', 'd0000000-0000-0000-0000-00000000000a', date '2026-06-30')->>'arboles_equivalentes', '2',
+  'Equivale a lo que absorben 2 árboles en un año (36,6 kg / 22 kg por árbol)');
 insert into resultados (t) select is(pg_temp.kpi('PARTNER', 'd0000000-0000-0000-0000-00000000000a', 'energia', 'variacion_pct'), '23.3',
   'Variación de energía +23,3 % solo con edificios comparables (1.850 frente a 1.500)');
 insert into resultados (t) select is((select variacion_energia_pct from kpis_lista('PARTNER', 'd0000000-0000-0000-0000-00000000000a', date '2026-06-30')
            where id = 'd1000000-0000-0000-0000-000000000001'), 26.9,
   'En la lista de clientes, C1 sube un 26,9 % (1.650 frente a 1.300)');
+insert into resultados (t) select is((select variacion_tco2_pct from kpis_lista('PARTNER', 'd0000000-0000-0000-0000-00000000000a', date '2026-06-30')
+           where id = 'd1000000-0000-0000-0000-000000000001'), 15.4,
+  'Y la de sus emisiones: (1.000 × 0,183 + 500 × 0,182) frente a (800 × 0,183 + 500 × 0,182) = +15,4 %');
 insert into resultados (t) select is((select energia_kwh from kpis_lista('PARTNER', 'd0000000-0000-0000-0000-00000000000a', date '2026-06-30')
            where id = 'd1000000-0000-0000-0000-000000000002'), 200::float8,
   'En la lista de clientes, C2 consume 200 kWh');
@@ -187,12 +198,15 @@ do $$
 declare v_total int; v_fallos int; v_detalle text;
 begin
   select count(*), count(*) filter (where t like 'not ok%'),
-         string_agg(split_part(t, E'\n', 1), E'\n' order by n) filter (where t like 'not ok%')
+         string_agg(split_part(t, E'
+', 1), E'
+' order by n) filter (where t like 'not ok%')
     into v_total, v_fallos, v_detalle from resultados;
-  if v_fallos = 0 and v_total = 24 then
-    raise exception 'RESULTADO: % de 24 pruebas OK. Todo correcto (los datos de prueba se han deshecho).', v_total;
+  if v_fallos = 0 and v_total = 29 then
+    raise exception 'RESULTADO: % de 29 pruebas OK. Todo correcto (los datos de prueba se han deshecho).', v_total;
   else
-    raise exception E'RESULTADO: % pruebas ejecutadas, % FALLAN:\n%', v_total, v_fallos, coalesce(v_detalle, '(faltan pruebas)');
+    raise exception E'RESULTADO: % pruebas ejecutadas, % FALLAN:
+%', v_total, v_fallos, coalesce(v_detalle, '(faltan pruebas)');
   end if;
 end;
 $$;

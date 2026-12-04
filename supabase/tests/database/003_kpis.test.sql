@@ -15,7 +15,7 @@
 begin;
 set search_path = public, extensions;
 
-select plan(24);
+select plan(29);
 
 insert into auth.users (id, email) values
   ('e2000000-0000-0000-0000-000000000001', 'saas@kpi.test'),
@@ -123,11 +123,22 @@ select is(pg_temp.kpi('PARTNER', 'd0000000-0000-0000-0000-00000000000a', 'agua')
   'Agua = 10 m3 (aparte de la energía)');
 select is(pg_temp.kpi('PARTNER', 'd0000000-0000-0000-0000-00000000000a', 'renovable')::float8, 200::float8,
   'Generación renovable = 200 kWh');
+select is(round(pg_temp.kpi('PARTNER', 'd0000000-0000-0000-0000-00000000000a', 'tco2_electricidad')::numeric, 4), 0.2562,
+  'Emisiones de la electricidad = 1.400 × 0,183 / 1000 (D67)');
+select is(round(pg_temp.kpi('PARTNER', 'd0000000-0000-0000-0000-00000000000a', 'tco2_gas')::numeric, 4), 0.1092,
+  'Emisiones del gas = 600 × 0,182 / 1000; las dos suman el total');
+select is(round(pg_temp.kpi('PARTNER', 'd0000000-0000-0000-0000-00000000000a', 'tco2_evitadas')::numeric, 4), 0.0366,
+  'Evitadas = 200 kWh de FV (también la exportada) × 0,183 / 1000');
+select is(kpis_ambito('PARTNER', 'd0000000-0000-0000-0000-00000000000a', date '2026-06-30')->>'arboles_equivalentes', '2',
+  'Equivale a lo que absorben 2 árboles en un año (36,6 kg / 22 kg por árbol)');
 select is(pg_temp.kpi('PARTNER', 'd0000000-0000-0000-0000-00000000000a', 'energia', 'variacion_pct'), '23.3',
   'Variación de energía +23,3 % solo con edificios comparables (1.850 frente a 1.500)');
 select is((select variacion_energia_pct from kpis_lista('PARTNER', 'd0000000-0000-0000-0000-00000000000a', date '2026-06-30')
            where id = 'd1000000-0000-0000-0000-000000000001'), 26.9,
   'En la lista de clientes, C1 sube un 26,9 % (1.650 frente a 1.300)');
+select is((select variacion_tco2_pct from kpis_lista('PARTNER', 'd0000000-0000-0000-0000-00000000000a', date '2026-06-30')
+           where id = 'd1000000-0000-0000-0000-000000000001'), 15.4,
+  'Y la de sus emisiones: (1.000 × 0,183 + 500 × 0,182) frente a (800 × 0,183 + 500 × 0,182) = +15,4 %');
 select is((select energia_kwh from kpis_lista('PARTNER', 'd0000000-0000-0000-0000-00000000000a', date '2026-06-30')
            where id = 'd1000000-0000-0000-0000-000000000002'), 200::float8,
   'En la lista de clientes, C2 consume 200 kWh');
