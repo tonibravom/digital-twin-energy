@@ -66,6 +66,9 @@ begin
   delete from public.notificaciones where motivo in ('INFORME_SEMANAL', 'INFORME_MENSUAL') and datos->>'id_edificio' = v_edif::text;   -- 056
   delete from public.informes where id_edificio = v_edif;
   delete from public.informes_destinatarios where id_edificio = v_edif;
+  delete from public.notificaciones where motivo in ('INF_CLIENTE_SEMANAL', 'INF_CLIENTE_MENSUAL')   -- 066
+     and (datos->>'id_informe_cliente')::uuid in (select id from public.informes_cliente where v_edif = any (edificios));
+  delete from public.informes_cliente where v_edif = any (edificios);
   delete from public.comparativas where id_edificio = v_edif;   -- 059
   delete from public.maquinas_climatizacion where id_edificio = v_edif;   -- 061
   delete from public.indicadores_diarios where id_edificio = v_edif;      -- 062
