@@ -37,9 +37,9 @@ insert into resultados (t) select is(estado_temperatura(20, 'INVIERNO', 20) || '
 insert into resultados (t) select is(estado_temperatura(25, 'VERANO', 25) || '/' || estado_temperatura(24, 'VERANO', 25) || '/' || estado_temperatura(22.5, 'VERANO', 25)
           || '/' || estado_temperatura(21, 'VERANO', 25) || '/' || estado_temperatura(20.9, 'VERANO', 25),
   'EFICIENTE/LEVE/MODERADO/ALTO/MUY_ALTO', 'Verano con Te 25: −1, −2,5, −4 y menos');
-insert into resultados (t) select is(ambiente_edificio('fe200000-0000-0000-0000-000000000001') - 'recintos' - 'volumenes',
+insert into resultados (t) select is(ambiente_edificio('fe200000-0000-0000-0000-000000000001') - 'recintos' - 'volumenes' - 'confort',
   '{"temporada": "INVIERNO", "temperatura_eficiencia": 20.0}'::jsonb,
-  'El ambiente devuelve la Te de la temporada en curso (sin temperatura de confort)');
+  'El ambiente devuelve la Te de la temporada en curso (el confort, aparte: D70)');
 insert into resultados (t) select throws_ok($$ update edificios set temp_eficiencia_invierno = 18.5 where id = 'fe200000-0000-0000-0000-000000000001' $$,
   '23514', null, 'La Te de invierno no baja de 19 °C');
 insert into resultados (t) select throws_ok($$ update edificios set temp_eficiencia_verano = 27.5 where id = 'fe200000-0000-0000-0000-000000000001' $$,
@@ -79,12 +79,15 @@ do $$
 declare v_total int; v_fallos int; v_detalle text;
 begin
   select count(*), count(*) filter (where t like 'not ok%'),
-         string_agg(split_part(t, E'\n', 1), E'\n' order by n) filter (where t like 'not ok%')
+         string_agg(split_part(t, E'
+', 1), E'
+' order by n) filter (where t like 'not ok%')
     into v_total, v_fallos, v_detalle from resultados;
   if v_fallos = 0 and v_total = 12 then
     raise exception 'RESULTADO: % de 12 pruebas OK. Todo correcto (los datos de prueba se han deshecho).', v_total;
   else
-    raise exception E'RESULTADO: % pruebas ejecutadas, % FALLAN:\n%', v_total, v_fallos, coalesce(v_detalle, '(faltan pruebas)');
+    raise exception E'RESULTADO: % pruebas ejecutadas, % FALLAN:
+%', v_total, v_fallos, coalesce(v_detalle, '(faltan pruebas)');
   end if;
 end;
 $$;
