@@ -14,7 +14,7 @@ set search_path = public, extensions;
 create temp table resultados (n serial, t text);
 grant all on resultados to public;
 grant all on sequence resultados_n_seq to public;
-select plan(31);
+select plan(38);
 
 insert into proveedores (id, codigo, nombre) values
   ('f7000000-0000-0000-0000-00000000000a', 'ARA', 'Partner áreas A'),
@@ -150,6 +150,28 @@ insert into resultados (t) select lives_ok($$ select private.comprobar_alta_usua
                       array['f7100000-0000-0000-0000-000000000001']::uuid[], null, array['f7a00000-0000-0000-0000-000000000002']::uuid[]) $$,
   'El Partner A puede crear un usuario del área de Deportes');
 
+-- 4b. Varias áreas a la vez (D72, migración 069)
+select pg_temp.login('e9f70000-0000-0000-0000-000000000001');
+set local role authenticated;
+create temp table sel as select crear_seleccion_areas('f7100000-0000-0000-0000-000000000001',
+  array['f7a00000-0000-0000-0000-000000000001', 'f7a00000-0000-0000-0000-000000000002']::uuid[]) as id;
+grant select on sel to public;
+insert into resultados (t) select is(pg_temp.energia('SELECCION', (select id from sel)), 7750::numeric, 'Educación + Deportes: (200 + 50) × 31');
+insert into resultados (t) select is(crear_seleccion_areas('f7100000-0000-0000-0000-000000000001',
+  array['f7a00000-0000-0000-0000-000000000002', 'f7a00000-0000-0000-0000-000000000001']::uuid[]), (select id from sel),
+  'La misma selección (en otro orden) se reutiliza');
+insert into resultados (t) select is(pg_temp.energia('SELECCION', crear_seleccion_areas('f7100000-0000-0000-0000-000000000001',
+  array['f7a00000-0000-0000-0000-000000000002']::uuid[], true)), 2480::numeric, 'Deportes + sin área: (50 + 30) × 31');
+insert into resultados (t) select throws_ok($$ select crear_seleccion_areas('f7100000-0000-0000-0000-000000000001', '{}') $$, '22023', null, 'Al menos un área');
+reset role;
+select pg_temp.login('e9f70000-0000-0000-0000-000000000002');
+set local role authenticated;
+insert into resultados (t) select is((select count(*) from selecciones_ambito), 0::bigint, 'El jefe de Educación NO ve las selecciones de la gerente');
+insert into resultados (t) select is((select count(*) from edificios_de_ambito('SELECCION', (select id from sel))), 0::bigint, 'Ni puede usar la de otro usuario (no le da ningún edificio)');
+insert into resultados (t) select throws_ok($$ select crear_seleccion_areas('f7100000-0000-0000-0000-000000000001', array['f7a00000-0000-0000-0000-000000000002']::uuid[]) $$,
+  '42501', null, 'Ni crear una con un área que no ve');
+reset role;
+
 -- 5. Gestión de áreas (Partner A)
 select pg_temp.login('e9f70000-0000-0000-0000-000000000005');
 set local role authenticated;
@@ -173,8 +195,8 @@ begin
   select count(*), count(*) filter (where t like 'not ok%'),
          string_agg(t, E'\n' order by n) filter (where t like 'not ok%')
     into v_total, v_fallos, v_detalle from resultados;
-  if v_fallos = 0 and v_total = 31 then
-    raise exception 'RESULTADO: % de 31 pruebas OK. Todo correcto (los datos de prueba se han deshecho).', v_total;
+  if v_fallos = 0 and v_total = 38 then
+    raise exception 'RESULTADO: % de 38 pruebas OK. Todo correcto (los datos de prueba se han deshecho).', v_total;
   else
     raise exception E'RESULTADO: % pruebas ejecutadas, % FALLAN:\n%', v_total, v_fallos, coalesce(v_detalle, '(faltan pruebas)');
   end if;
