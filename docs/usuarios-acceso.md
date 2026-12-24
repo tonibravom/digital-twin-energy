@@ -21,7 +21,11 @@ Así nadie más conoce su contraseña y no hay que comunicársela. Si el email d
 
 Cada usuario se asigna:
 - **Usuarios de Partner:** a un Partner. Con alcance **MASTER** ven todos los edificios del Partner; con **RESTRINGIDO**, solo los que se indiquen.
-- **Usuarios de cliente:** a uno o varios clientes. Con **MASTER** ven todos sus edificios; con **RESTRINGIDO**, solo los indicados.
+- **Usuarios de cliente:** a uno o varios clientes. Tres alcances (D71):
+  - **MASTER** (todo el cliente): todos sus edificios, también los que se añadan.
+  - **AREAS** (solo algunas áreas): los edificios de sus áreas (departamentos, zonas, marcas…), también los que se añadan a ellas. No ven las demás áreas ni sus usuarios.
+  - **RESTRINGIDO** (edificios concretos): solo los indicados; p. ej. el responsable de un solo centro.
+  El rol dice qué puede hacer; el alcance, sobre qué edificios.
 
 Las mismas reglas se aplican para restablecer la contraseña de otro usuario, darlo de baja o reactivarlo. Nadie puede darse de baja a sí mismo y un técnico no gestiona a su administrador.
 

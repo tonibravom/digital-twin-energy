@@ -6,7 +6,7 @@ Instrucciones para Claude Code. Se leen al inicio de cada sesión. Mantener brev
 Plataforma multi-tenant de monitorización energética y gemelo digital 3D (GLB) de edificios.
 **Se vende como copia única con cesión total del código:** el comprador contrata y opera su propio Supabase, API y frontend. Todo debe ser instalable y comprensible por un tercero sin ayuda del autor.
 
-Jerarquía dentro de una instalación: **ADMIN (rol `ADMIN_SAAS`) → PARTNER (tabla `proveedores`) → CLIENTE → EDIFICIO → PLANTA → RECINTO → DISPOSITIVO/SENSOR**.
+Jerarquía dentro de una instalación: **ADMIN (rol `ADMIN_SAAS`) → PARTNER (tabla `proveedores`) → CLIENTE → (ÁREA, opcional, D71) → EDIFICIO → PLANTA → RECINTO → DISPOSITIVO/SENSOR**. Alcance de los usuarios del cliente: todo el cliente, áreas o edificios concretos.
 - El motor y los catálogos son de la plataforma. El Partner solo parametriza (asigna sensores a entradas), nunca crea fórmulas.
 - Referencias:
   - `docs/maestro.md` (documento maestro);
@@ -18,7 +18,7 @@ Jerarquía dentro de una instalación: **ADMIN (rol `ADMIN_SAAS`) → PARTNER (t
   - `docs/configuracion-edificio.md` (alta guiada, edición, sustituciones, GLB, Excel, calendario);
   - `docs/edificios-existentes-historicos.md` (equipos existentes, importaciones por lotes, resúmenes antiguos, recálculo);
   - `docs/modelos-3d.md` (de Revit o Blender al visor: exportar, preparar con `herramientas/modelo3d` y publicar; los GLB nunca van al repositorio);
-  - `docs/demo_limpiar.sql`, `docs/demo_torre.sql`, `docs/demo_torre_modelo3d.sql`, `docs/demo_torre_suministros.sql`, `docs/demo_torre_produccion.sql`, `docs/demo_torre_historico_suministros.sql` y `docs/demo_torre_indicadores.sql` (edificio de demostración con los simuladores); `docs/demo_cliente.sql` y `docs/demo_historico_edificio.sql` (residencia y centro de salud del mismo cliente, D65; el borrado físico solo se admite en edificios `DEMO-*`);
+  - `docs/demo_limpiar.sql`, `docs/demo_torre.sql`, `docs/demo_torre_modelo3d.sql`, `docs/demo_torre_suministros.sql`, `docs/demo_torre_produccion.sql`, `docs/demo_torre_historico_suministros.sql` y `docs/demo_torre_indicadores.sql` (edificio de demostración con los simuladores); `docs/demo_cliente.sql`, `docs/demo_historico_edificio.sql` y `docs/demo_areas.sql` (residencia y centro de salud del mismo cliente, D65, y sus áreas, D71; el borrado físico solo se admite en edificios `DEMO-*`);
   - `docs/usuarios-acceso.md` (altas, contraseña inicial, doble factor y recuperación de contraseña por email).
 - Si el código contradice esos documentos, PREGUNTAR antes de cambiar nada.
 
@@ -69,6 +69,6 @@ Jerarquía dentro de una instalación: **ADMIN (rol `ADMIN_SAAS`) → PARTNER (t
 ```powershell
 npx supabase start          # BD local (requiere Docker Desktop)
 npx supabase db reset       # recrea la BD local aplicando todas las migraciones
-npx supabase test db        # pruebas pgTAP (748 a 22/12/2026: 47 seguridad + 51 conectores + 29 KPIs + 22 página de edificio + 18 Sankey + 28 configuración + 22 históricos + 28 importación + 37 usuarios + 22 Sentilo/LoRaWAN + 8 API REST + 11 recuperación + 21 edición de usuarios + 25 motor + 6 potencia + 20 panel de edificio + 5 campana de alarmas + 12 temperaturas y emisiones + 29 cuadros y usos + 19 series de energía + 7 plantas del modelo 3D + 14 etiquetas 3D + 10 volúmenes + 10 clima + 6 valor de hoy + 20 suministros + 14 producción + 38 alarmas + 10 averías simuladas + 12 histórico de alarmas + 20 informes + 9 comparativas + 16 PDS + 34 indicadores + 14 pantalla de cliente + 16 búsqueda + 24 informes del cliente + 14 confort)
+npx supabase test db        # pruebas pgTAP (779 a 24/12/2026: 47 seguridad + 51 conectores + 29 KPIs + 22 página de edificio + 18 Sankey + 28 configuración + 22 históricos + 28 importación + 37 usuarios + 22 Sentilo/LoRaWAN + 8 API REST + 11 recuperación + 21 edición de usuarios + 25 motor + 6 potencia + 20 panel de edificio + 5 campana de alarmas + 12 temperaturas y emisiones + 29 cuadros y usos + 19 series de energía + 7 plantas del modelo 3D + 14 etiquetas 3D + 10 volúmenes + 10 clima + 6 valor de hoy + 20 suministros + 14 producción + 38 alarmas + 10 averías simuladas + 12 histórico de alarmas + 20 informes + 9 comparativas + 16 PDS + 34 indicadores + 14 pantalla de cliente + 16 búsqueda + 24 informes del cliente + 14 confort + 31 áreas del cliente)
 npx supabase db push        # SOLO contra el proyecto enlazado de staging
 ```
